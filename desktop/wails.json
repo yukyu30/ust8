@@ -1,0 +1,18 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ust8",
+  "outputfilename": "ust8",
+  "assetdir": "frontend/dist",
+  "frontend:install": "",
+  "frontend:build": "",
+  "wailsjsdir": "",
+  "author": {
+    "name": "yukyu30"
+  },
+  "info": {
+    "companyName": "yukyu30",
+    "productName": "ust8",
+    "productVersion": "0.3.0",
+    "comments": "UST ファイルを UTF-8 に変換します"
+  }
+}

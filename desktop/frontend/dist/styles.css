@@ -1,0 +1,894 @@
+/* ダーク基調・大きな角丸・ピル型ボタンの、やわらかい見た目。背景はピアノロールの格子。
+   クラス名は fly-by の書き方（fb-部品 / -修飾 / _要素）に合わせ、寸法は 4px グリッド。
+   fb-* は部品、app-* はこのアプリの画面レイアウト。 */
+
+:root {
+  /* Spacing */
+  --fb-space-xxs: 4px;
+  --fb-space-xs: 8px;
+  --fb-space-s: 12px;
+  --fb-space-m: 16px;
+  --fb-space-l: 24px;
+  --fb-space-xl: 32px;
+  --fb-space-xxl: 48px;
+
+  /* Radius */
+  --fb-radius-s: 8px;
+  --fb-radius-m: 16px;
+  --fb-radius-l: 24px;
+  --fb-radius-xl: 28px;
+  --fb-radius-pill: 999px;
+
+  /* Typography（同梱フォントは持たず、OS の標準フォントを使う） */
+  --fb-font: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo,
+    sans-serif;
+  --fb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Noto Sans Mono CJK JP",
+    monospace;
+
+  /* 役割ごとの色（ダーク）。アプリアイコンに合わせたオレンジが基調で、灰色も少し暖かくしている */
+  --fb-surface-page: #181614;
+  --fb-surface-side: #131210;
+  --fb-surface-tray: #211e1b;
+  --fb-surface-panel: #2a2622;
+  --fb-surface-sunken: #1c1a17;
+  --fb-surface-raised: #3a352f;
+  --fb-surface-raised-hover: #47413a;
+  /* 背景の格子（ピアノロール）。黒鍵の行の影、行の線、オクターブの線、拍の線、小節線 */
+  --roll-lane-black: rgba(0, 0, 0, 0.2);
+  --roll-line-row: rgba(255, 244, 230, 0.03);
+  --roll-line-octave: rgba(255, 244, 230, 0.09);
+  --roll-line-beat: rgba(255, 244, 230, 0.04);
+  --roll-line-bar: rgba(255, 244, 230, 0.11);
+  --fb-border: #36312b;
+  --fb-border-strong: #4d463e;
+  --fb-text: #f1eeea;
+  --fb-text-sub: #bfb8af;
+  --fb-text-weak: #91897f;
+  --fb-accent: #ff8533;
+  --fb-accent-hover: #ff9a57;
+  --fb-on-accent: #1f1104;
+  --fb-accent-soft: rgba(255, 133, 51, 0.16);
+  --fb-accent-text: #ffa66b;
+  --fb-overlay-hover: rgba(255, 244, 230, 0.06);
+  --fb-overlay-selected: rgba(255, 244, 230, 0.1);
+  --fb-focus: #ffa66b;
+  --fb-color-positive: #4cc38a;
+  --fb-color-negative: #ff6b6b;
+  --fb-color-notice: #f2c037;
+  --fb-notice-soft: rgba(242, 192, 55, 0.14);
+  --fb-notice-text: #ffe08a;
+  --fb-diff-line: rgba(76, 195, 138, 0.1);
+  --fb-diff-added: #6ddba3;
+  --fb-diff-removed: #ff8787;
+  --fb-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --fb-surface-page: #f6f4f1;
+    --fb-surface-side: #edeae6;
+    --fb-surface-tray: #e9e5e0;
+    --fb-surface-panel: #fff;
+    --fb-surface-sunken: #f7f5f2;
+    --fb-surface-raised: #e0dbd4;
+    --fb-surface-raised-hover: #d5cfc7;
+    --roll-lane-black: rgba(60, 40, 20, 0.045);
+    --roll-line-row: rgba(60, 40, 20, 0.04);
+    --roll-line-octave: rgba(60, 40, 20, 0.12);
+    --roll-line-beat: rgba(60, 40, 20, 0.055);
+    --roll-line-bar: rgba(60, 40, 20, 0.15);
+    --fb-border: #dfdad3;
+    --fb-border-strong: #c8c1b8;
+    --fb-text: #1f1b17;
+    --fb-text-sub: #554e46;
+    --fb-text-weak: #736b62;
+    --fb-accent: #f97316;
+    --fb-accent-hover: #ea660c;
+    --fb-accent-soft: rgba(249, 115, 22, 0.14);
+    --fb-accent-text: #b23c0a;
+    --fb-overlay-hover: rgba(60, 40, 20, 0.05);
+    --fb-overlay-selected: rgba(60, 40, 20, 0.09);
+    --fb-focus: #c2410c;
+    --fb-color-positive: #1f9d63;
+    --fb-color-negative: #d93636;
+    --fb-color-notice: #a16207;
+    --fb-notice-soft: #fef3c7;
+    --fb-notice-text: #713f12;
+    --fb-diff-line: #eaf7f0;
+    --fb-diff-added: #177a4b;
+    --fb-diff-removed: #c92a2a;
+    --fb-shadow-float: 0 8px 28px rgba(60, 40, 20, 0.16);
+  }
+}
+
+/* ---------- base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fb-surface-page);
+  color: var(--fb-text);
+  font-family: var(--fb-font);
+  font-size: 14px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fb-focus);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--fb-font-mono);
+  font-size: 0.95em;
+}
+
+
+/* ---------- fb-icon ---------- */
+
+.fb-icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.fb-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- fb-button（ピル型） ---------- */
+
+.fb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fb-space-xs);
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--fb-radius-pill);
+  background: transparent;
+  color: var(--fb-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.fb-button > ._leading,
+.fb-button > ._trailing {
+  display: inline-flex;
+}
+.fb-button.-size-l {
+  height: 48px;
+  padding: 0 var(--fb-space-l);
+  font-size: 16px;
+}
+.fb-button.-size-l .fb-icon {
+  width: 20px;
+  height: 20px;
+}
+.fb-button.-width-full {
+  width: 100%;
+}
+.fb-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fb-button.-appearance-solid.-color-informative {
+  background: var(--fb-accent);
+  color: var(--fb-on-accent);
+}
+.fb-button.-appearance-solid.-color-informative:hover:not(:disabled) {
+  background: var(--fb-accent-hover);
+}
+
+.fb-button.-appearance-solid.-color-neutral {
+  background: var(--fb-surface-raised);
+}
+.fb-button.-appearance-solid.-color-neutral:hover:not(:disabled) {
+  background: var(--fb-surface-raised-hover);
+}
+
+.fb-button.-appearance-outlined {
+  border-color: var(--fb-border-strong);
+  color: var(--fb-text-sub);
+}
+.fb-button.-appearance-outlined:hover:not(:disabled) {
+  background: var(--fb-overlay-hover);
+  color: var(--fb-text);
+}
+
+/* ---------- fb-tray / fb-panel / fb-card（入れ子にする角丸の面） ---------- */
+
+.fb-tray {
+  padding: var(--fb-space-xs);
+  border-radius: var(--fb-radius-xl);
+  background: var(--fb-surface-tray);
+}
+.fb-tray > ._header {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-m);
+  min-height: 48px;
+  padding: 0 var(--fb-space-m) var(--fb-space-xs);
+}
+
+.fb-panel {
+  border: 1px solid var(--fb-border-strong);
+  border-radius: var(--fb-radius-l);
+  background: var(--fb-surface-panel);
+}
+
+.fb-card {
+  border: 1px solid var(--fb-border);
+  border-radius: var(--fb-radius-l);
+  background: var(--fb-surface-tray);
+}
+.fb-card.-appearance-dashed {
+  border: 1.5px dashed var(--fb-border-strong);
+}
+
+/* ---------- fb-switch ---------- */
+
+.fb-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+}
+.fb-switch > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fb-switch > ._track {
+  display: block;
+  height: 100%;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-border-strong);
+  transition: background-color 0.15s;
+  pointer-events: none;
+}
+.fb-switch > ._track::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.fb-switch > input:checked + ._track {
+  background: var(--fb-accent);
+}
+.fb-switch > input:checked + ._track::after {
+  transform: translateX(20px);
+}
+.fb-switch > input:focus-visible + ._track {
+  outline: 2px solid var(--fb-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- fb-chip（チェックボックスを兼ねる切り替え） / fb-tag（表示だけ） ---------- */
+
+.fb-chip,
+.fb-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+  height: 28px;
+  padding: 0 var(--fb-space-s);
+  border-radius: var(--fb-radius-pill);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.fb-tag {
+  background: var(--fb-surface-sunken);
+  color: var(--fb-text-sub);
+}
+.fb-tag > b {
+  color: var(--fb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-chip {
+  height: 40px;
+  padding: 0 var(--fb-space-m);
+  border: 1px solid var(--fb-border-strong);
+  color: var(--fb-text-sub);
+  font-size: 14px;
+  cursor: pointer;
+}
+.fb-chip > input {
+  margin: 0;
+  accent-color: var(--fb-accent);
+  cursor: inherit;
+}
+.fb-chip:has(input:checked) {
+  background: var(--fb-accent-soft);
+  border-color: transparent;
+  color: var(--fb-accent-text);
+}
+.fb-chip:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.fb-chip:has(input:focus-visible) {
+  outline: 2px solid var(--fb-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- fb-textfield ---------- */
+
+.fb-textfield {
+  flex: none;
+  width: 200px;
+  height: 40px;
+  border: 1px solid var(--fb-border-strong);
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-surface-panel);
+}
+.fb-textfield > ._input {
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--fb-space-m);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--fb-text);
+  font-family: var(--fb-font-mono);
+  font-size: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.fb-textfield > ._input::placeholder {
+  color: var(--fb-text-weak);
+  font-family: var(--fb-font);
+}
+.fb-textfield.-invalid {
+  border-color: var(--fb-color-negative);
+}
+
+/* ---------- fb-banner ---------- */
+
+.fb-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fb-space-xs);
+  padding: var(--fb-space-s) var(--fb-space-m);
+  border-radius: var(--fb-radius-m);
+  font-size: 14px;
+  line-height: 20px;
+}
+.fb-banner > .fb-icon {
+  margin-top: 2px;
+}
+.fb-banner.-color-notice {
+  background: var(--fb-notice-soft);
+  color: var(--fb-notice-text);
+}
+
+/* ---------- fb-toast ---------- */
+
+.fb-toast-region {
+  position: fixed;
+  top: var(--fb-space-m);
+  right: var(--fb-space-m);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fb-space-xs);
+  width: min(400px, calc(100vw - 48px));
+  pointer-events: none;
+}
+.fb-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fb-space-s);
+  padding: var(--fb-space-s) var(--fb-space-m);
+  border: 1px solid var(--fb-border-strong);
+  border-radius: var(--fb-radius-m);
+  background: var(--fb-surface-panel);
+  box-shadow: var(--fb-shadow-float);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: fb-toast-in 0.18s ease-out;
+}
+.fb-toast > .fb-icon {
+  margin-top: 2px;
+}
+.fb-toast.-color-positive > .fb-icon {
+  color: var(--fb-color-positive);
+}
+.fb-toast.-color-notice > .fb-icon {
+  color: var(--fb-color-notice);
+}
+.fb-toast.-color-negative > .fb-icon {
+  color: var(--fb-color-negative);
+}
+@keyframes fb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- app: 全体の枠 ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  height: 100%;
+}
+
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fb-space-m);
+  min-height: 0;
+  padding: var(--fb-space-m) var(--fb-space-s);
+  border-right: 1px solid var(--fb-border);
+  background: var(--fb-surface-side);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-s);
+  padding: 0 var(--fb-space-xs);
+}
+.app-brand > ._logo {
+  border-radius: var(--fb-radius-s);
+}
+.app-brand > ._name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.app-files {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.app-files > ._list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+.app-files > ._list:empty {
+  display: none;
+}
+.app-files > ._empty {
+  padding: var(--fb-space-xs) var(--fb-space-s);
+  color: var(--fb-text-weak);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.app-file {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-right: var(--fb-space-xxs);
+  border-radius: var(--fb-radius-m);
+  color: var(--fb-text-sub);
+}
+.app-file:hover {
+  background: var(--fb-overlay-hover);
+}
+.app-file.-current {
+  background: var(--fb-overlay-selected);
+  color: var(--fb-text);
+  font-weight: 700;
+}
+.app-file > ._select {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--fb-space-xxs) 0 var(--fb-space-s);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.app-file ._name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-file ._saved {
+  display: inline-flex;
+  color: var(--fb-color-positive);
+}
+.app-file > ._close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fb-text-weak);
+  cursor: pointer;
+}
+.app-file > ._close:hover {
+  background: var(--fb-overlay-selected);
+  color: var(--fb-text);
+}
+
+.app-sidebar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fb-space-xs);
+  padding: var(--fb-space-m) var(--fb-space-xxs) 0 var(--fb-space-s);
+  border-top: 1px solid var(--fb-border);
+}
+.app-sidebar-footer > ._count {
+  color: var(--fb-text-weak);
+  font-size: 12px;
+}
+.app-sidebar-footer > ._count > b {
+  color: var(--fb-text);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-main {
+  min-width: 0;
+  min-height: 0;
+  /* ピアノロールの格子。1 行が半音、12 行で 1 オクターブ。上から B, A#, A … C の順で、黒鍵の行を少し暗くする */
+  --row: 16px;
+  --beat: 48px;
+  background-image:
+    linear-gradient(90deg, var(--roll-line-bar) 1px, transparent 1px),
+    linear-gradient(90deg, var(--roll-line-beat) 1px, transparent 1px),
+    linear-gradient(var(--roll-line-octave) 1px, transparent 1px),
+    linear-gradient(var(--roll-line-row) 1px, transparent 1px),
+    linear-gradient(
+      transparent calc(var(--row) * 1),
+      var(--roll-lane-black) 0 calc(var(--row) * 2),
+      transparent 0 calc(var(--row) * 3),
+      var(--roll-lane-black) 0 calc(var(--row) * 4),
+      transparent 0 calc(var(--row) * 5),
+      var(--roll-lane-black) 0 calc(var(--row) * 6),
+      transparent 0 calc(var(--row) * 8),
+      var(--roll-lane-black) 0 calc(var(--row) * 9),
+      transparent 0 calc(var(--row) * 10),
+      var(--roll-lane-black) 0 calc(var(--row) * 11),
+      transparent 0
+    );
+  background-size:
+    calc(var(--beat) * 4) 100%,
+    var(--beat) 100%,
+    100% calc(var(--row) * 12),
+    100% var(--row),
+    100% calc(var(--row) * 12);
+  overflow-y: auto;
+}
+
+.app-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fb-space-m);
+  width: min(760px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--fb-space-l);
+}
+.app-column > * {
+  flex: none;
+}
+
+/* ---------- app: 変換する場所（上の大きな面） ---------- */
+
+.app-converter {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.app-converter > .fb-panel {
+  flex: 1 0 auto;
+}
+.app-converter > ._header > ._meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+  margin-left: auto;
+  color: var(--fb-text-sub);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fb-space-s);
+  min-width: 0;
+  cursor: pointer;
+}
+.app-toggle > ._label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.app-toggle > ._example {
+  color: var(--fb-text-weak);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.app-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fb-space-m);
+  min-height: 320px;
+  padding: var(--fb-space-xl);
+  text-align: center;
+}
+.app-dropzone > ._icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+}
+.app-dropzone > ._icon > .fb-icon {
+  width: 24px;
+  height: 24px;
+}
+.app-dropzone > ._title {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 28px;
+}
+.app-dropzone > ._lead {
+  color: var(--fb-text-sub);
+}
+
+.app-doc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fb-space-s);
+  min-height: 0;
+  padding: var(--fb-space-m);
+}
+.app-doc > ._head {
+  padding: var(--fb-space-xxs) var(--fb-space-xxs) 0;
+}
+.app-doc > ._head > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-doc ._name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+.app-doc ._path {
+  color: var(--fb-text-weak);
+  font-size: 12px;
+  line-height: 16px;
+}
+.app-doc > ._stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fb-space-xs);
+}
+.app-doc > ._stats > ._meta {
+  margin-left: auto;
+  color: var(--fb-text-weak);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.app-doc > ._foot {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+}
+.app-doc > ._foot > ._spacer {
+  flex: 1;
+}
+
+.app-preview {
+  flex: 1 1 0;
+  min-height: 200px;
+  padding: var(--fb-space-xs) 0;
+  border-radius: var(--fb-radius-m);
+  background: var(--fb-surface-sunken);
+  overflow: auto;
+  font-family: var(--fb-font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.app-preview ._line {
+  display: flex;
+  min-width: max-content;
+  padding-right: var(--fb-space-m);
+}
+.app-preview ._line.-changed {
+  background: var(--fb-diff-line);
+}
+.app-preview ._no {
+  flex: none;
+  width: 56px;
+  padding-right: var(--fb-space-m);
+  color: var(--fb-text-weak);
+  text-align: right;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.app-preview ._code {
+  white-space: pre;
+}
+.app-preview del {
+  margin-right: var(--fb-space-xs);
+  color: var(--fb-diff-removed);
+}
+.app-preview ins {
+  color: var(--fb-diff-added);
+  font-weight: 700;
+  text-decoration: none;
+}
+.app-preview ._note {
+  padding: var(--fb-space-xs) var(--fb-space-m);
+  color: var(--fb-text-weak);
+  font-family: var(--fb-font);
+}
+
+/* ---------- app: 保存する名前の設定（下の点線の面） ---------- */
+
+.app-option {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-l);
+  padding: var(--fb-space-m) var(--fb-space-l);
+}
+.app-option > ._text {
+  flex: 1;
+  min-width: 0;
+}
+.app-option ._title {
+  display: flex;
+  align-items: center;
+  gap: var(--fb-space-xs);
+  font-weight: 700;
+}
+.app-option ._title > label {
+  cursor: inherit;
+}
+.app-option ._description {
+  color: var(--fb-text-weak);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-option ._example {
+  color: var(--fb-text-sub);
+  font-family: var(--fb-font-mono);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.app-option ._error {
+  color: var(--fb-color-negative);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+
+/* ---------- app: ドロップ中の表示 ---------- */
+
+.app-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  padding: var(--fb-space-m);
+  background: color-mix(in srgb, var(--fb-surface-page) 92%, transparent);
+  pointer-events: none;
+}
+/* ファイルをウィンドウの上にドラッグしている間だけ出す（Wails がクラスをつける） */
+body:has(.wails-drop-target-active) .app-drop-overlay {
+  display: grid;
+}
+.app-drop-overlay > ._panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fb-space-s);
+  border: 2px dashed var(--fb-accent);
+  border-radius: var(--fb-radius-xl);
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+.app-drop-overlay .fb-icon {
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

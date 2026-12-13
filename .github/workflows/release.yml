@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+
+  desktop:
+    needs: cli
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin/universal
+            asset: ust8-desktop_macos.zip
+          - os: windows-latest
+            platform: windows/amd64
+            asset: ust8-desktop_windows_amd64.zip
+          - os: ubuntu-latest
+            platform: linux/amd64
+            asset: ust8-desktop_linux_amd64.tar.gz
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - name: Wails が使うライブラリを入れる
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Wails CLI を入れる
+        working-directory: desktop
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+      - name: ビルド
+        working-directory: desktop
+        run: |
+          tags=""
+          if [ "${{ runner.os }}" = "Linux" ]; then tags="-tags webkit2_41"; fi
+          wails build -platform ${{ matrix.platform }} $tags
+      - name: まとめる
+        working-directory: desktop/build/bin
+        run: |
+          case "${{ runner.os }}" in
+            macOS) ditto -c -k --keepParent ust8.app "$GITHUB_WORKSPACE/${{ matrix.asset }}" ;;
+            Windows) 7z a "$GITHUB_WORKSPACE/${{ matrix.asset }}" ust8.exe ;;
+            Linux) tar czf "$GITHUB_WORKSPACE/${{ matrix.asset }}" ust8 ;;
+          esac
+      - name: リリースに添付する
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME" "${{ matrix.asset }}" --clobber

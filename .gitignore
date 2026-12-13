@@ -1,0 +1,13 @@
+.DS_Store
+
+# GoReleaser の出力
+/dist/
+
+# desktop のビルド結果と、Wails が作る使わないファイル
+/desktop/build/bin/
+/desktop/build/darwin/
+/desktop/build/windows/
+/desktop/frontend/wailsjs/
+
+# go build で直接作った CLI
+/ust8

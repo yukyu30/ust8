@@ -1,0 +1,60 @@
+# CLI（cmd/ust8）をリリースし、Homebrew で入れられるようにする設定。
+# v で始まるタグ（例: v0.3.0）を push すると .github/workflows/release.yml から動く。
+version: 2
+
+project_name: ust8
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - id: ust8
+    main: ./cmd/ust8
+    binary: ust8
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: ust8
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+
+# brew install yukyu30/tap/ust8 で入れられるようにする。
+# yukyu30/homebrew-tap リポジトリと、そこへ書き込めるトークン（HOMEBREW_TAP_GITHUB_TOKEN）が必要。
+homebrew_casks:
+  - name: ust8
+    binaries: [ust8]
+    homepage: https://github.com/yukyu30/ust8
+    description: UST ファイル（UTAU の楽譜）を UTF-8 に変換する
+    repository:
+      owner: yukyu30
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    hooks:
+      post:
+        # 署名していないバイナリなので、macOS の「開発元を確認できない」警告を外す
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/ust8"]
+          end

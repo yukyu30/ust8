@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>ust8</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body style="--wails-drop-target: drop">
+    <svg class="fb-icon-sprite" aria-hidden="true">
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+      </symbol>
+      <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" /></symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5" />
+      </symbol>
+      <symbol id="icon-folder" viewBox="0 0 24 24">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      </symbol>
+      <symbol id="icon-swap" viewBox="0 0 24 24"><path d="M4 8h15m0 0-3-3m3 3-3 3M20 16H5m0 0 3-3m-3 3 3 3" /></symbol>
+      <symbol id="icon-tag" viewBox="0 0 24 24">
+        <path d="M4 5a1 1 0 0 1 1-1h6l9 9-7 7-9-9zm4.5 3.5v.01" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="M12 4 2.5 20h19zm0 6v4.5m0 3v.01" />
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <aside class="app-sidebar">
+        <div class="app-brand">
+          <img class="_logo" src="icon.png" alt="" width="28" height="28" />
+          <span class="_name">ust8</span>
+        </div>
+
+        <button class="fb-button -appearance-outlined -size-l -width-full" id="add-files" type="button">
+          <span class="_leading"><svg class="fb-icon"><use href="#icon-plus" /></svg></span>
+          <span class="_body">ファイルを追加</span>
+        </button>
+
+        <nav class="app-files" aria-label="読み込んだファイル">
+          <ul class="_list" id="file-list"></ul>
+          <p class="_empty" id="file-list-empty">ファイルはまだありません</p>
+        </nav>
+
+        <div class="app-sidebar-footer">
+          <span class="_count"><b id="file-count">0</b> 件</span>
+          <button class="fb-button -appearance-solid -color-neutral -size-m" id="save-all" type="button" disabled>
+            <span class="_leading"><svg class="fb-icon"><use href="#icon-folder" /></svg></span>
+            <span class="_body">すべて保存</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <div class="app-column">
+          <section class="fb-tray app-converter">
+            <div class="_header">
+              <label class="app-toggle">
+                <span class="fb-switch">
+                  <input type="checkbox" role="switch" id="tandokuon" />
+                  <span class="_track"></span>
+                </span>
+                <span class="_label">単独音に変換</span>
+                <span class="_example"><code>a か</code> → <code>か</code></span>
+              </label>
+              <span class="_meta">
+                <svg class="fb-icon"><use href="#icon-swap" /></svg>
+                <span id="doc-encoding">Shift_JIS → UTF-8</span>
+              </span>
+            </div>
+
+            <div class="fb-panel app-dropzone" id="empty">
+              <span class="_icon"><svg class="fb-icon"><use href="#icon-upload" /></svg></span>
+              <h1 class="_title">UST ファイルをドロップ</h1>
+              <p class="_lead">Shift_JIS のファイルを UTF-8 に変換して保存します。<br />複数まとめて読み込めます。</p>
+              <button class="fb-button -appearance-solid -color-informative -size-l" id="pick-files" type="button">
+                <span class="_body">ファイルを選択</span>
+                <span class="_trailing"><svg class="fb-icon"><use href="#icon-upload" /></svg></span>
+              </button>
+            </div>
+
+            <div class="fb-panel app-doc" id="workspace" hidden>
+              <header class="_head">
+                <h1 class="_name" id="doc-name"></h1>
+                <p class="_path" id="doc-path"></p>
+              </header>
+
+              <p class="fb-banner -color-notice" id="lossy-banner" role="alert" hidden>
+                <svg class="fb-icon"><use href="#icon-alert" /></svg>
+                <span>読めない文字を「�」に置き換えました。Shift_JIS ではないファイルかもしれません。</span>
+              </p>
+
+              <div class="_stats">
+                <span class="fb-tag">ノート <b id="stat-notes"></b></span>
+                <span class="fb-tag">連続音の歌詞 <b id="stat-changed"></b></span>
+                <span class="fb-tag" id="stat-size"></span>
+                <span class="_meta" id="preview-meta"></span>
+              </div>
+
+              <div class="app-preview" id="preview" tabindex="0" aria-label="保存される内容"></div>
+
+              <footer class="_foot">
+                <label class="fb-chip">
+                  <input type="checkbox" id="changed-only" />
+                  <span>変わる行だけ表示</span>
+                </label>
+                <span class="_spacer"></span>
+                <button class="fb-button -appearance-solid -color-informative -size-m" id="save-doc" type="button">
+                  <span class="_body">保存する</span>
+                  <span class="_trailing"><svg class="fb-icon"><use href="#icon-save" /></svg></span>
+                </button>
+              </footer>
+            </div>
+          </section>
+
+          <section class="fb-card -appearance-dashed app-option">
+            <div class="_text">
+              <h2 class="_title">
+                <svg class="fb-icon"><use href="#icon-tag" /></svg>
+                <label for="suffix">ファイル名の末尾につける文字</label>
+              </h2>
+              <p class="_description" id="suffix-description">
+                保存するときの名前: <span class="_example" id="suffix-example"></span>
+              </p>
+              <p class="_error" id="suffix-error" role="alert" hidden>
+                ファイル名に使えない文字が入っています（/ \ : * ? " &lt; &gt; |）
+              </p>
+            </div>
+            <div class="fb-textfield -size-m">
+              <input
+                class="_input"
+                id="suffix"
+                type="text"
+                maxlength="64"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="なし"
+                aria-describedby="suffix-description"
+              />
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="app-drop-overlay" aria-hidden="true">
+      <div class="_panel">
+        <svg class="fb-icon"><use href="#icon-upload" /></svg>
+        <span>ドロップして読み込む</span>
+      </div>
+    </div>
+
+    <div class="fb-toast-region" id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>
