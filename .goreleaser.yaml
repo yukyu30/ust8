@@ -44,6 +44,8 @@ homebrew_casks:
     binaries: [ust8]
     homepage: https://github.com/yukyu30/ust8
     description: UST ファイル（UTAU の楽譜）を UTF-8 に変換する
+    # トークンを登録していないときは Cask の更新だけ飛ばし、GitHub Releases への公開は続ける
+    skip_upload: '{{ if .Env.HOMEBREW_TAP_GITHUB_TOKEN }}false{{ else }}true{{ end }}'
     repository:
       owner: yukyu30
       name: homebrew-tap
